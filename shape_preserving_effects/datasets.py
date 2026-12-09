@@ -1,7 +1,7 @@
 """Simulated observational studies with functional outcomes.
 
-The simulation model of the paper ("The simulation model" in the Simulations
-section). Time since treatment is rescaled to [0, 1]. A single confounder
+The simulation model of the paper ("The simulation model" in the appendix on
+the simulations). Time since treatment is rescaled to [0, 1]. A single confounder
 X ~ Unif[0, 1] drives the treatment, the control trajectory, and the depth
 and timing of the treated response:
 

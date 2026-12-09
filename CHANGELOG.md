@@ -3,6 +3,21 @@
 Versions follow [semantic versioning](https://semver.org); a new major
 version may change the values returned by the estimators.
 
+## 1.0.1
+
+Accompanies the third version of the preprint (December 2026). The package,
+the simulations and the stored results are unchanged: the estimators return
+the same values as in version 1.0.0.
+
+* Two figures follow the new organization of the paper, both drawn from the
+  stored results: `fig_est_mc_main.pdf` (potential outcomes, causal estimands
+  and Monte-Carlo distribution of the estimators in Scenarios 1, 3 and 5)
+  replaces `fig_mc_grid_main.pdf`, and `fig_phase_metrics.pdf` (phase sweep:
+  estimand gap, L² error and absolute errors on the three shape metrics)
+  replaces `fig_phase.pdf`.
+* The figure, section and appendix numbers quoted in the README and in the
+  scripts are those of the third version of the preprint.
+
 ## 1.0.0
 
 First public release, accompanying the paper (second version of the

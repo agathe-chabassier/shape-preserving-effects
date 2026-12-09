@@ -107,7 +107,7 @@ __all__ = [
     "warp_to_psi",
 ]
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 __author__ = "Agathe Chabassier"
 __license__ = "AGPL-3.0-only"
 __copyright__ = "Copyright (c) 2026 Withings, Inria, Sorbonne Université"

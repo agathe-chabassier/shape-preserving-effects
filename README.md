@@ -6,10 +6,11 @@ Code of the paper
 > *Shape-Preserving Treatment Effects for Functional Outcomes.* 2026.
 > Preprint: <https://hal.science/hal-05838408>.
 
-**Version 1.0.0**, the first public release and the version of the paper
-(second version of the preprint). [CHANGELOG.md](CHANGELOG.md) describes it,
-and lists what differs from the unpublished code behind the first version
-of the preprint.
+**Version 1.0.1**, the version of the paper (third version of the
+preprint). It returns the same results as version 1.0.0: only two figures
+and the references to the paper follow its new organization.
+[CHANGELOG.md](CHANGELOG.md) describes the versions, and lists what differs
+from the unpublished code behind the first version of the preprint.
 
 When the outcome of a study is a **curve** (a weight trajectory after the
 start of a treatment, a hormonal cycle, a growth curve), the usual causal
@@ -35,7 +36,7 @@ re-timed to the typical timing of the sample, and averaged (three steps,
 detailed under *elastic mean* in the [glossary](#8-glossary)). It keeps the
 average starting and final values of the curves, and without timing variation
 it is the pointwise mean. The **Karcher mean function** of `fdasrsf` and
-`scikit-fda` is available for comparison (`mean="karcher"`); Appendix J of
+`scikit-fda` is available for comparison (`mean="karcher"`); Appendix L of
 the paper compares the two.
 
 It also contains everything needed to reproduce the simulation study of the
@@ -152,7 +153,7 @@ python3 -m pytest
 
 To use the package in another project without downloading the repository,
 install it from GitHub (only `shape_preserving_effects/` and NumPy are
-installed; add `@v1.0.0` at the end of the address for the version of the
+installed; add `@v1.0.1` at the end of the address for the version of the
 paper):
 
 ```bash
@@ -414,23 +415,23 @@ gap over the (α, p_rebound) grid* is printed in the terminal.
 | paper | content | file | script that computes the results |
 |---|---|---|---|
 | Figure 1 | FATE vs. shape-preserving effect (introduction) | `fig_intro_fate.pdf` | `fig_intro.py` |
-| Figure 3 | steps of the phase-centered elastic mean | `fig_mean_steps.pdf` | `fig_mean_steps.py` |
-| Figure 4 | causal estimands across scenarios | `fig_est_grid.pdf` | `main_study.py` |
-| Figure 5 | Monte-Carlo distribution of the estimators, Scenarios 1 and 3 | `fig_mc_grid_main.pdf` | `main_study.py` |
-| Figure 6 | effect of the phase-variation scale | `fig_phase.pdf` | `main_study.py` |
-| Figure 7 | causal estimands as the noise level grows | `fig_bias_grid.pdf` | `noise_and_null.py` |
-| Figure 17 | phase-centered elastic mean vs Karcher mean function, on three samples of Figure 21 | `fig_compare_means.pdf` | `figures_compare_means.py` (samples of `fig_means_grid.py`) |
-| Figure 18 | the three shape evaluation metrics | `fig_metricschema.pdf` | (schematic) |
-| Figure 19 | Monte-Carlo distribution of the estimators, all scenarios | `fig_mc_grid.pdf` | `main_study.py` |
-| Figure 20 | absolute errors of the estimators | `fig_boxes_grid.pdf` | `main_study.py` |
-| Figure 21 | functional means across data-generating processes | `fig_means_grid.pdf` | `fig_means_grid.py` |
+| Figure 3 | potential outcomes, causal estimands and Monte-Carlo distribution of the estimators, Scenarios 1, 3 and 5 | `fig_est_mc_main.pdf` | `main_study.py` |
+| Figure 4 | effect of the phase-variation scale: estimand gap, L² error and errors on the three shape metrics | `fig_phase_metrics.pdf` | `main_study.py` |
+| Figure 14 | steps of the phase-centered elastic mean | `fig_mean_steps.pdf` | `fig_mean_steps.py` |
+| Figure 15 | phase-centered elastic mean vs Karcher mean function, on three samples of Figure 20 | `fig_compare_means.pdf` | `figures_compare_means.py` (samples of `fig_means_grid.py`) |
+| Figure 16 | causal estimands across scenarios | `fig_est_grid.pdf` | `main_study.py` |
+| Figure 17 | the three shape evaluation metrics | `fig_metricschema.pdf` | (schematic) |
+| Figure 18 | Monte-Carlo distribution of the estimators, all scenarios | `fig_mc_grid.pdf` | `main_study.py` |
+| Figure 19 | absolute errors of the estimators | `fig_boxes_grid.pdf` | `main_study.py` |
+| Figure 20 | functional means across data-generating processes | `fig_means_grid.pdf` | `fig_means_grid.py` |
+| Figure 21 | causal estimands as the noise level grows | `fig_bias_grid.pdf` | `noise_and_null.py` |
 | Figure 22 | causal estimands when the treatment has no effect | `fig_bias_null_grid.pdf` | `noise_and_null.py` |
 | Figure 23 | sensitivity to the sample size | `fig_sens_n.pdf` | `sensitivity.py`, `estimand_resolution.py` (dotted line) |
 | Figure 24 | sensitivity to propensity-model misspecification | `fig_sens_mis.pdf` | `sensitivity.py` |
 | Figure 25 | sensitivity to the covariate dimension | `fig_sens_dim.pdf` | `sensitivity.py` |
 | Table 2 | sensitivity analyses, median [IQR] of the L² errors | `tab_sensitivity.tex` | `sensitivity.py` |
-| table of Appendix K.2 | causal-estimand gap over the (α, p_rebound) grid | printed in the terminal | `estimand_gap.py` |
-| numbers of Appendix K (*Estimands and reference values*) | Monte-Carlo resolution of the estimands | `results/resolution/resolution.json` | `estimand_resolution.py` |
+| table of Appendix M.3 | causal-estimand gap over the (α, p_rebound) grid | printed in the terminal | `estimand_gap.py` |
+| numbers of Appendix M.1 (*Estimands and reference values*) | Monte-Carlo resolution of the estimands | `results/resolution/resolution.json` | `estimand_resolution.py` |
 
 ### 4.2 Check that the stored results are reproducible (5 to 10 minutes)
 
@@ -440,7 +441,7 @@ python3 simulations/check_reproducibility.py
 
 recomputes from scratch the causal estimands of Scenario 1, one replication
 of each study (Scenarios 1 and 3, phase sweep, three sensitivity analyses),
-one cell of the estimand gap table and one row of Figure 21, and compares
+one cell of the estimand gap table and one row of Figure 20, and compares
 them with the stored results. Every line should start with `[ok]` (a
 difference below `1e-8`); in practice the differences are at the level of
 floating-point round-off, about `1e-14`, and can vary slightly between
@@ -481,13 +482,13 @@ python3 simulations/make_figures.py    --results my_results --figures my_figures
 
 All settings are those of the paper; seeds are fixed in the scripts.
 
-**`main_study.py`** (Simulations section; Appendix K). The causal estimands
+**`main_study.py`** (Simulations section; Appendix M). The causal estimands
 of the five scenarios (τ_pop, τ_ind, τ_loc, FATE and the arm-level means,
 computed on 800 simulated units), 50 replications of a study of n = 250 units
 per scenario with the four estimators, and the phase sweep in Scenario 1
 (α from 0 to 1, 10 replications per value). Results in `results/main/`.
 
-**`sensitivity.py`** (Appendix K.4). Scenario 1 with one mechanism changed at
+**`sensitivity.py`** (Appendix M.5). Scenario 1 with one mechanism changed at
 a time, the causal effect staying the same:
 
 * sample size: n from 20 to 1000 (configurations `n20` to `n1000`; `base`
@@ -506,28 +507,28 @@ added: the unweighted difference of the elastic means of the two arms
 the true propensity scores (`elastic_orc`, an *oracle*, impossible in
 practice). The estimand is computed on 3200 simulated units. Results in `results/sensitivity/`.
 
-**`noise_and_null.py`** (Section 6.4; Appendix K.3). The causal estimands of
+**`noise_and_null.py`** (Section 6.3; Appendix M.4). The causal estimands of
 Scenario 1 for the same 800 units at noise levels σ_ε ∈ {0, 0.03, 0.10, 0.30}
 (σ_ε is the scale of the smooth noise, see `drop_rebound_dgp`; 0.03
 everywhere else in the paper), and under two designs without treatment effect: both
 potential outcomes follow the control law (`null_flat`), or both follow the
 treated law (`null_shape`). Results in `results/noise/`.
 
-**`estimand_gap.py`** (Appendix K.2). The L² distance ‖τ_FATE − τ_pop‖
+**`estimand_gap.py`** (Appendix M.3). The L² distance ‖τ_FATE − τ_pop‖
 between the two estimands, for α ∈ {0, 0.5, 1} and the five rebound shares,
 on 800 units per cell. Results in `results/estimand_gap/`.
 
-**`estimand_resolution.py`** (Appendix K, *Estimands and reference
+**`estimand_resolution.py`** (Appendix M.1, *Estimands and reference
 values*; dotted line of Figure 23). The Monte-Carlo error of the estimands,
 from τ_pop recomputed on independent sets of 800 draws (each scenario) and
 3200 draws (Scenario 1). Results in `results/resolution/`.
 
-**`figures_compare_means.py`** (Appendix J.3, Figure 17). The phase-centered
+**`figures_compare_means.py`** (Appendix L.3, Figure 15). The phase-centered
 elastic mean and the Karcher mean function, both computed from the same run
 of Steps 1 and 2 (`elastic_mean` returns both), on three samples of
-Figure 21 (sinusoids, chirps, damped oscillations).
+Figure 20 (sinusoids, chirps, damped oscillations).
 
-**`fig_means_grid.py`** (Appendix K.1, Figure 21). Seven samples of 30
+**`fig_means_grid.py`** (Appendix M.2, Figure 20). Seven samples of 30
 curves averaged by six operators (pointwise, phase-centered elastic,
 structural, DBA, soft-DTW, Wasserstein), written with NumPy only in
 `functional_means.py`, whose docstring describes them. On another computer,

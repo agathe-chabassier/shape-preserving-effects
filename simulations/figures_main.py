@@ -4,11 +4,13 @@ Reads ``<results>/main/`` (written by ``main_study.py``) and writes to the
 figures directory:
 
     fig_est_grid.pdf        causal estimands across the five scenarios
-    fig_mc_grid_main.pdf    Monte-Carlo distribution of the estimators, Scenarios 1 and 3
-    fig_mc_grid.pdf         the same for the five scenarios
+    fig_est_mc_main.pdf     potential outcomes, causal estimands and Monte-Carlo
+                            distribution of the estimators, Scenarios 1, 3 and 5
+    fig_mc_grid.pdf         Monte-Carlo distribution of the estimators, five scenarios
     fig_boxes_grid.pdf      absolute errors of the estimators, five scenarios
     fig_metricschema.pdf    definition of the three shape metrics
-    fig_phase.pdf           phase-variation sweep
+    fig_phase_metrics.pdf   phase-variation sweep: estimand gap, L^2 error and
+                            absolute errors on the three shape metrics
     numbers_main.json       summary numbers, including those quoted in the text
 """
 
@@ -21,6 +23,7 @@ from collections import defaultdict
 
 import numpy as np
 import matplotlib.pyplot as plt
+from matplotlib.legend_handler import HandlerTuple
 
 import plotting as P
 from common import N_POP, SCENARIOS, T, load_estimands
@@ -81,6 +84,16 @@ def load_sweep(path):
     with open(path) as f:
         for r in csv.DictReader(f):
             d[float(r["alpha"])][r["estimator"]].append(float(r["l2"]))
+    return d
+
+
+def load_sweep_metrics(path):
+    """{metric: {alpha: {estimator: array of absolute errors}}}."""
+    d = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
+    with open(path) as f:
+        for r in csv.DictReader(f):
+            for fn in METRICS:
+                d[fn][float(r["alpha"])][r["estimator"]].append(abs(float(r["e_" + fn])))
     return d
 
 
@@ -267,6 +280,70 @@ def fig_mc_grid(est, curves, keys, path, ylim=(-1.55, 0.55)):
     plt.close(fig)
 
 
+def fig_est_mc_main(est, curves, keys, path, ylim=(-1.75, 0.50)):
+    """One column per scenario. (a) Potential outcomes of a subsample of units
+    with the causal estimands; (b) pointwise median and interquartile band of
+    the four estimators."""
+    fig, ax = plt.subplots(2, len(keys), figsize=(12.4, 4.7))
+    for j, k in enumerate(keys):
+        a = ax[0, j]
+        Y1, Y0 = potentials(k)
+        for i in range(0, len(Y1), 11):
+            a.plot(T, Y0[i], color=P.ORANGE, lw=0.35, alpha=0.16, zorder=1)
+            a.plot(T, Y1[i], color=P.GREEN, lw=0.35, alpha=0.16, zorder=1)
+        a.plot(T, est[k]["tau_ind"], color=P.BROWN, lw=2.6, ls=P.DASH_EST, zorder=4)
+        a.plot(T, est[k]["fate"], color=P.RED, lw=2.6, ls=P.DASH_EST, zorder=4)
+        a.plot(T, est[k]["tau_pop"], color=P.BLUE, lw=2.9, ls=P.DASH_EST, zorder=5)
+        a.set_title(scen_label(k, sep=" "), pad=5)
+        P.bare(a, xlabel=None, ylabel="(a) Outcome, effect" if j == 0 else None, ylim=ylim)
+        a = ax[1, j]
+        for e in P.ORDER:
+            col = P.EST_STYLE[e][1]
+            lo, med, hi = np.percentile(curves[k][e], [25, 50, 75], axis=0)
+            a.fill_between(T, lo, hi, color=col, alpha=0.15, lw=0, zorder=2)
+            a.plot(T, med, color=col, lw=1.6, zorder=3)
+        a.plot(T, est[k]["tau_pop"], color=P.BLUE, lw=1.3, ls=P.DASH_EST, zorder=4)
+        a.plot(T, est[k]["fate"], color=P.RED, lw=1.3, ls=P.DASH_EST, zorder=4)
+        P.bare(a, xlabel=P.XLAB, ylabel="(b) Estimated effect" if j == 0 else None, ylim=ylim)
+    Patch = plt.matplotlib.patches.Patch
+    Line = plt.Line2D
+    handles = [
+        Line([], [], color=P.GREEN, lw=1.4),
+        Line([], [], color=P.ORANGE, lw=1.4),
+        Line([], [], color=P.BLUE, lw=2.4, ls=P.DASH_EST),
+        Line([], [], color=P.BROWN, lw=2.2, ls=P.DASH_EST),
+        Line([], [], color=P.RED, lw=2.2, ls=P.DASH_EST),
+    ]
+    labels = [
+        r"treated $Y_i^{(1)}$",
+        r"control $Y_i^{(0)}$",
+        r"$\tau_{\mathrm{pop}}$ (ours)",
+        r"$\tau_{\mathrm{ind}}$ (ours)",
+        r"$\tau_{\mathrm{FATE}}$",
+    ]
+    for e in P.ORDER:
+        col = P.EST_STYLE[e][1]
+        handles.append(P.combo(Line([], [], color=col, lw=2.0), Patch(color=col, alpha=0.25)))
+        labels.append(P.TITLES[e])
+    fig.tight_layout(w_pad=1.6, h_pad=0.9)
+    fig.legend(
+        handles,
+        labels,
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.01),
+        ncol=5,
+        frameon=True,
+        facecolor="white",
+        edgecolor="0.78",
+        handlelength=1.9,
+        columnspacing=1.4,
+        labelspacing=0.4,
+        handler_map={tuple: HandlerTuple(ndivide=1, pad=0.0)},
+    ).get_frame().set_linewidth(0.7)
+    fig.savefig(path)
+    plt.close(fig)
+
+
 def _boxes(ax, scores, field):
     bp = ax.boxplot(
         [scores[e][field] for e in P.ORDER],
@@ -401,38 +478,41 @@ def estimand_gap(E):
     return float(np.sqrt(np.trapezoid((E["fate"] - E["tau_pop"]) ** 2, T)))
 
 
-def fig_phase(sweep_est, sweep, path):
-    """(a) FATE / tau_pop gap and (b) estimators' L^2 errors, as alpha grows."""
-    fig, ax = plt.subplots(1, 2, figsize=(8.0, 3.0))
-    a = ax[0]
-    a.plot(
-        ALPHAS, [estimand_gap(E) for E in sweep_est], "-", color="0.2", lw=1.6, marker="s", ms=3.5
-    )
-    a.set_title(
-        r"(a) Causal-estimand gap"
-        "\n"
-        r"$\|\tau_{\mathrm{FATE}}-\tau_{\mathrm{pop}}\|_{L^2}$"
-    )
-    a.set_xlabel(r"Phase-variation scale $\alpha$")
-    a.set_ylabel(r"$L^2$ gap")
-    a.set_ylim(bottom=0)
-    P.quant(a)
-    P.arrows(a)
-
-    a = ax[1]
+def _sweep_bands(a, values):
+    """Median and interquartile band of each estimator along the sweep."""
     for e in P.ORDER:
         lbl, col = P.EST_STYLE[e]
-        med = [np.median(sweep[al][e]) for al in ALPHAS]
-        lo = [np.percentile(sweep[al][e], 25) for al in ALPHAS]
-        hi = [np.percentile(sweep[al][e], 75) for al in ALPHAS]
-        a.plot(ALPHAS, med, color=col, lw=1.6, marker="o", ms=3, label=lbl)
+        med = [np.median(values[al][e]) for al in ALPHAS]
+        lo = [np.percentile(values[al][e], 25) for al in ALPHAS]
+        hi = [np.percentile(values[al][e], 75) for al in ALPHAS]
+        a.plot(ALPHAS, med, color=col, lw=1.9, marker="o", ms=3.5, label=lbl)
         a.fill_between(ALPHAS, lo, hi, color=col, alpha=0.13, lw=0)
-    a.set_title(r"(b) Estimators' $L^2$ error to $\tau_{\mathrm{pop}}$")
-    a.set_xlabel(r"Phase-variation scale $\alpha$")
-    a.set_ylabel(r"$L^2$ error")
-    a.set_ylim(bottom=0)
-    P.quant(a)
-    P.arrows(a)
+
+
+def fig_phase_metrics(sweep_est, sweep, sweep_metrics, path):
+    """As alpha grows: (a) FATE / tau_pop gap, (b) estimators' L^2 errors,
+    (c)-(e) their absolute errors on the depth, the drop speed and the onset
+    time."""
+    panels = [
+        ("depth", "(c) Depth error"),
+        ("drop_speed", "(d) Drop-speed error"),
+        ("onset_time", "(e) Onset-time error"),
+    ]
+    fig, ax = plt.subplots(1, 5, figsize=(17.5, 3.3))
+    ax[0].plot(
+        ALPHAS, [estimand_gap(E) for E in sweep_est], "-", color="0.2", lw=1.9, marker="s", ms=4
+    )
+    ax[0].set_title("(a) Estimand gap")
+    _sweep_bands(ax[1], sweep)
+    ax[1].set_title(r"(b) $L^2$ error")
+    for a, (fn, title) in zip(ax[2:], panels):
+        _sweep_bands(a, sweep_metrics[fn])
+        a.set_title(title)
+    for a in ax:
+        a.set_xlabel(r"Phase variation $\alpha$")
+        a.set_ylim(bottom=0)
+        P.quant(a)
+        P.arrows(a)
     top = max(ax[0].get_ylim()[1], ax[1].get_ylim()[1])  # both panels are L^2 quantities
     ax[0].set_ylim(0, top)
     ax[1].set_ylim(0, top)
@@ -442,13 +522,13 @@ def fig_phase(sweep_est, sweep, path):
         labels,
         frameon=False,
         loc="upper center",
-        bbox_to_anchor=(0.5, 0.02),
+        bbox_to_anchor=(0.5, 0.04),
         ncol=4,
         handlelength=2.0,
-        columnspacing=1.0,
+        columnspacing=1.6,
     )
-    fig.tight_layout(w_pad=2.0)
-    fig.savefig(path)
+    fig.tight_layout(w_pad=1.0)
+    fig.savefig(path, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -503,18 +583,21 @@ def make_all(results, figures):
     curves = {k: load_curves(scenario_curves_dir(results, k)) for k in SCENARIOS}
     sweep_est = [load_estimands(alpha_estimand_path(results, a), METRICS) for a in ALPHAS]
     sweep = load_sweep(sweep_csv(results))
+    sweep_metrics = load_sweep_metrics(sweep_csv(results))
 
     P.use_fonts(16)
     fig_est_grid(est, os.path.join(figures, "fig_est_grid.pdf"))
     P.use_fonts(14)
     fig_mc_grid(est, curves, list(SCENARIOS), os.path.join(figures, "fig_mc_grid.pdf"))
-    P.use_fonts(14)
-    fig_mc_grid(est, curves, [1, 3], os.path.join(figures, "fig_mc_grid_main.pdf"))
+    P.use_fonts(16)
+    fig_est_mc_main(est, curves, [1, 3, 5], os.path.join(figures, "fig_est_mc_main.pdf"))
     P.use_fonts(14)
     fig_boxes_grid(scores, os.path.join(figures, "fig_boxes_grid.pdf"))
     P.use_fonts(13)
     fig_metricschema(os.path.join(figures, "fig_metricschema.pdf"))
-    P.use_fonts(12)
-    fig_phase(sweep_est, sweep, os.path.join(figures, "fig_phase.pdf"))
+    P.use_fonts(21)
+    fig_phase_metrics(
+        sweep_est, sweep, sweep_metrics, os.path.join(figures, "fig_phase_metrics.pdf")
+    )
     with open(os.path.join(figures, "numbers_main.json"), "w") as f:
         json.dump(numbers(est, scores, sweep_est, sweep), f, indent=1)

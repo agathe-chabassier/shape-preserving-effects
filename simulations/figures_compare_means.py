@@ -1,4 +1,4 @@
-"""Figure of the comparison of the two means (Appendix J.3 of the paper).
+"""Figure of the comparison of the two means (Appendix L.3 of the paper).
 
 Writes ``fig_compare_means.pdf``: the phase-centered elastic mean and the
 Karcher mean function, from the same run of ``elastic_mean`` (same Frechet
