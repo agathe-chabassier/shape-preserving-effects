@@ -289,11 +289,11 @@ def fig_est_mc_main(est, curves, keys, path, ylim=(-1.75, 0.50)):
         a = ax[0, j]
         Y1, Y0 = potentials(k)
         for i in range(0, len(Y1), 11):
-            a.plot(T, Y0[i], color=P.ORANGE, lw=0.35, alpha=0.16, zorder=1)
-            a.plot(T, Y1[i], color=P.GREEN, lw=0.35, alpha=0.16, zorder=1)
-        a.plot(T, est[k]["tau_ind"], color=P.BROWN, lw=2.6, ls=P.DASH_EST, zorder=4)
-        a.plot(T, est[k]["fate"], color=P.RED, lw=2.6, ls=P.DASH_EST, zorder=4)
-        a.plot(T, est[k]["tau_pop"], color=P.BLUE, lw=2.9, ls=P.DASH_EST, zorder=5)
+            a.plot(T, Y0[i], color=P.ORANGE, lw=0.35, alpha=0.30, zorder=1)
+            a.plot(T, Y1[i], color=P.GREEN, lw=0.35, alpha=0.30, zorder=1)
+        a.plot(T, est[k]["tau_ind"], color=P.BROWN, lw=1.7, ls=P.DASH_EST, zorder=4)
+        a.plot(T, est[k]["fate"], color=P.RED, lw=1.7, ls=P.DASH_EST, zorder=4)
+        a.plot(T, est[k]["tau_pop"], color=P.BLUE, lw=2.0, ls=P.DASH_EST, zorder=5)
         a.set_title(scen_label(k, sep=" "), pad=5)
         P.bare(a, xlabel=None, ylabel="(a) Outcome, effect" if j == 0 else None, ylim=ylim)
         a = ax[1, j]
@@ -310,9 +310,9 @@ def fig_est_mc_main(est, curves, keys, path, ylim=(-1.75, 0.50)):
     handles = [
         Line([], [], color=P.GREEN, lw=1.4),
         Line([], [], color=P.ORANGE, lw=1.4),
-        Line([], [], color=P.BLUE, lw=2.4, ls=P.DASH_EST),
-        Line([], [], color=P.BROWN, lw=2.2, ls=P.DASH_EST),
-        Line([], [], color=P.RED, lw=2.2, ls=P.DASH_EST),
+        Line([], [], color=P.BLUE, lw=1.8, ls=P.DASH_EST),
+        Line([], [], color=P.BROWN, lw=1.6, ls=P.DASH_EST),
+        Line([], [], color=P.RED, lw=1.6, ls=P.DASH_EST),
     ]
     labels = [
         r"treated $Y_i^{(1)}$",

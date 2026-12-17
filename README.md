@@ -6,9 +6,9 @@ Code of the paper
 > *Shape-Preserving Treatment Effects for Functional Outcomes.* 2026.
 > Preprint: <https://hal.science/hal-05838408>.
 
-**Version 1.0.1**, the version of the paper (third version of the
-preprint). It returns the same results as version 1.0.0: only two figures
-and the references to the paper follow its new organization.
+**Version 1.0.2**, the version of the paper. It returns the same results as
+versions 1.0.0 and 1.0.1: only figures and the references to the paper
+changed.
 [CHANGELOG.md](CHANGELOG.md) describes the versions, and lists what differs
 from the unpublished code behind the first version of the preprint.
 
@@ -153,7 +153,7 @@ python3 -m pytest
 
 To use the package in another project without downloading the repository,
 install it from GitHub (only `shape_preserving_effects/` and NumPy are
-installed; add `@v1.0.1` at the end of the address for the version of the
+installed; add `@v1.0.2` at the end of the address for the version of the
 paper):
 
 ```bash

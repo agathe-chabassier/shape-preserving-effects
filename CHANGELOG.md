@@ -3,6 +3,16 @@
 Versions follow [semantic versioning](https://semver.org); a new major
 version may change the values returned by the estimators.
 
+## 1.0.2
+
+The package, the simulations and the stored results are unchanged: the
+estimators return the same values as in versions 1.0.0 and 1.0.1.
+
+* `fig_est_mc_main.pdf` (Figure 3 of the paper) is drawn with the line widths
+  and the transparency of the other estimand figures (`fig_est_grid.pdf`):
+  the individual potential outcomes are more visible and the dashed estimand
+  curves are thinner.
+
 ## 1.0.1
 
 Accompanies the third version of the preprint (December 2026). The package,
